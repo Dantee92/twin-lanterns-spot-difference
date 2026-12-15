@@ -9,6 +9,10 @@ import { paintBackdrop, paintProp, paintForeground, paintPanelFrame, PANEL_W, PA
 import { drawBackdrop, drawHud, drawBottomBar, text } from './hud.js';
 import { drawMap, drawWin, drawOver, drawCampaign, drawPause, drawHelp } from './screens.js';
 import { drawJuice, juice } from './juice.js';
+import { drawLedgerPanel, drawLedgerToasts, drawLedgerMapButton } from './achievements.js';
+import { drawAlmanacPanel, drawAlmanacMapButton } from './stats.js';
+import { drawTutorial, drawTutorialMapButton } from './tutorial.js';
+import { drawSeasonsPanel, drawSeasonToasts, drawSeasonsMapButton } from './seasons.js';
 import { TAU, clamp } from './rng.js';
 
 const panelCanvas = [document.createElement('canvas'), document.createElement('canvas')];
@@ -179,6 +183,19 @@ export function render(ctx) {
   else if (game.screen === 'campaign') drawCampaign(ctx);
   else if (game.paused) drawPause(ctx);
   if (game.help) drawHelp(ctx);
+
+  // Lantern Ledger / Hunter's Almanac / Guide: map entry buttons, unlock
+  // toasts, then the overlays themselves (tutorial last, on top).
+  drawSeasonsMapButton(ctx);
+  drawTutorialMapButton(ctx);
+  drawLedgerMapButton(ctx);
+  drawAlmanacMapButton(ctx);
+  drawLedgerToasts(ctx);
+  drawSeasonToasts(ctx);
+  drawLedgerPanel(ctx);
+  drawAlmanacPanel(ctx);
+  drawSeasonsPanel(ctx);
+  drawTutorial(ctx);
 
   // keep clamp import used if tree-shaken linters complain (no-op)
   void clamp;

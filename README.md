@@ -45,12 +45,39 @@ there are no image assets and no network calls.
 - **12 achievement badges** (combo flame, flawless, kind hunter, rush
   chain…) plus lifetime stats — accuracy, best combo, kinds found, best
   Rush chain / Endless round — on the map and win screen, saved locally.
+- **The Lantern Ledger** (`G`): 37 long-term achievements across bronze,
+  silver, gold and lantern tiers — finds, flawless clears, combo and
+  streak records, Master clears, mode chains, per-kind hunting, speed
+  and showing up — with progress bars, unlock dates and toast
+  celebrations when a lantern lights.
+- **Hunter's Almanac** (`Y`): deep statistics with hand-drawn canvas
+  charts — forgeries found by kind with average seconds-to-spot, an
+  accuracy trend line over the last 20 scenes, a combo-peak skyline and
+  a per-difficulty win-rate table.
+- **Lantern Guide** (`T`): an 11-step interactive tutorial that
+  spotlights the real HUD and panels; it opens once on a fresh save and
+  can be replayed any time from the map.
+- **Seasonal Events + Lantern Collection** (`C`): four festivals turn
+  with the calendar — Bloom Festival, Ember Nights, Harvest Glow and
+  Frost Lanterns — each lending hunts a modifier (drop luck, combo
+  points, bountiful clears, crystal rarity) and five reward tiers.
+  Finds and clears drop collectible lanterns: **40 in all**, ten per
+  festival, common to legendary, painted procedurally in the
+  collection grid with duplicates melting into season points.
+- **Adaptive soundtrack**: a procedural WebAudio score with one theme
+  per world (Dawn Coast, Lantern Towns, Wild Places, Grand Tour) —
+  different scale, tempo and timbre each, crossfading on bar lines
+  when you change worlds and thickening from pad-and-bass to melody
+  and arpeggio sparkle as your combo climbs or the clock runs low.
+  Find/win stingers are pitched from the live theme's scale; `M`
+  mutes everything.
 
 ## Controls
 
 - Mouse / touch: hover to magnify, click or tap to mark.
 - Keyboard: arrows or WASD move the lens, Tab switches picture,
   Enter/Space marks, `H` hint, `P` pause, `R` restart, `M` mute,
+  `G` Lantern Ledger, `Y` Hunter's Almanac, `T` Lantern Guide,
   `?` help, `Esc` back.
 
 ## Features
@@ -83,3 +110,8 @@ Open `game/index.html` in a browser, or serve the folder statically.
 - `game/src/hud.js` / `game/src/screens.js` — HUD, map and overlays
 - `game/src/input.js`, `game/src/audio.js`, `game/src/juice.js` — input,
   synthesized sound, and feel
+- `game/src/achievements.js` — the Lantern Ledger: 37 achievements,
+  progress tracking, unlock toasts and the medal panel
+- `game/src/stats.js` — the Hunter's Almanac: deep stats and canvas
+  charts (kind table, accuracy trend, combo skyline, difficulty table)
+- `game/src/tutorial.js` — the Lantern Guide: 11-step spotlight tutorial

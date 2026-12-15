@@ -6,11 +6,29 @@ import { game, startLevel, startMode, guess, useHint, remaining, loadProgress, s
 import { SCENES } from './scenes.js';
 import { render } from './render.js';
 import { attachInput } from './input.js';
-import { ensureAudio, setMuted, isMuted, sfx, updateMusic } from './audio.js';
+import { ensureAudio, setMuted, isMuted, sfx } from './audio.js';
+import {
+  loadSeasons, seasonFind, seasonSceneEnded, toggleSeasonsPanel,
+} from './seasons.js';
+import {
+  ensureSoundtrack, soundtrackSetWorld, updateSoundtrack, soundtrackStinger,
+} from './soundtrack.js';
 import { burst, floater, wrongRipple, findFlash, updateJuice } from './juice.js';
 import { applyShot, runSelfTest } from './shots.js';
 import { KIND_LABEL } from './differences.js';
 import { W, H, PANEL_X, PANEL_Y } from './layout.js';
+import {
+  loadLedger, ledgerSceneStarted, ledgerFind, ledgerWrong, ledgerHint,
+  ledgerSceneEnded, toggleLedgerPanel,
+} from './achievements.js';
+import {
+  loadAlmanac, almanacSceneStarted, almanacFind, almanacSceneEnded,
+  toggleAlmanacPanel,
+} from './stats.js';
+import {
+  maybeAutoOpenTutorial, openTutorial, tutorialNext, tutorialBack,
+  tutorialSkip, tutorialOpen,
+} from './tutorial.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -32,6 +50,27 @@ const params = new URLSearchParams(location.search);
 const seedParam = Number(params.get('seed')) || 1;
 game.seedBase = seedParam;
 loadProgress();
+loadLedger();
+loadAlmanac();
+loadSeasons();
+
+// Scene bookkeeping for the Ledger/Almanac: remember when the current
+// scene began and what screen we were on, so ends are recorded once.
+let sceneBeganAt = 0;
+let prevScreen = game.screen;
+function noteSceneStarted() {
+  sceneBeganAt = game.now;
+  ledgerSceneStarted();
+  almanacSceneStarted();
+  if (game.scene && game.scene.world) soundtrackSetWorld(game.scene.world);
+}
+function noteSceneEnded(won) {
+  const seconds = Math.max(0, game.now - sceneBeganAt);
+  ledgerSceneEnded(won, seconds);
+  almanacSceneEnded(won, seconds);
+  seasonSceneEnded(won, seconds);
+  if (won) soundtrackStinger('win');
+}
 
 function announce(text) {
   const el = document.getElementById('status');
@@ -48,13 +87,18 @@ function celebrateWin() {
 
 function onGuess(panel, x, y) {
   ensureAudio();
+  ensureSoundtrack();
   const result = guess(x, y);
   if (!result || result === 'already') return;
   const stageX = PANEL_X[panel] + x;
   const stageY = PANEL_Y + y;
   if (result.result === 'found') {
     const d = result.diff;
+    ledgerFind(d, result.gained);
+    almanacFind(d);
+    seasonFind(d, result.gained);
     sfx.find(game.combo);
+    soundtrackStinger('find');
     findFlash(stageX, stageY);
     for (let i = 0; i < 2; i++) burst(PANEL_X[i] + d.x, PANEL_Y + d.y, 24, 1);
     floater(stageX, stageY - 56, `+${result.gained}`, '#ffd166', 32);
@@ -65,7 +109,9 @@ function onGuess(panel, x, y) {
     announce(`Found one. ${remaining()} left.`);
     if (game.screen === 'win' || game.screen === 'campaign' || game.chain > 0 && remaining() === game.diffs.length) celebrateWin();
   } else if (result.result === 'wrong') {
+    ledgerWrong();
     sfx.wrong();
+    soundtrackStinger('wrong');
     wrongRipple(stageX, stageY);
     floater(stageX, stageY - 48, '-5s', '#ff8fab', 27);
     announce(`Wrong. ${game.hearts} hearts left.`);
@@ -75,6 +121,7 @@ function onGuess(panel, x, y) {
 
 function dispatch(action, data) {
   ensureAudio();
+  ensureSoundtrack();
   switch (action) {
     case 'level':
       sfx.click();
@@ -83,13 +130,14 @@ function dispatch(action, data) {
       game.chain = 0;
       game.newBadges = [];
       startLevel(data);
+      noteSceneStarted();
       break;
     case 'mode':
       sfx.click();
       if (data === 'campaign') {
         game.mode = 'campaign';
         game.screen = 'map';
-      } else startMode(data);
+      } else { startMode(data); noteSceneStarted(); }
       break;
     case 'difficulty':
       game.difficulty = data;
@@ -99,6 +147,7 @@ function dispatch(action, data) {
     case 'hint': {
       const hint = useHint();
       if (hint) {
+        ledgerHint();
         sfx.hint();
         announce('Hint: look inside the golden ring.');
       }
@@ -112,11 +161,13 @@ function dispatch(action, data) {
         sfx.click();
         if (game.mode === 'campaign') startLevel(game.level);
         else startMode(game.mode);
+        noteSceneStarted();
       }
       break;
     case 'next':
       game.mode = 'campaign';
       startLevel(Math.min(SCENES.length - 1, game.level + 1));
+      noteSceneStarted();
       sfx.click();
       break;
     case 'map':
@@ -132,7 +183,36 @@ function dispatch(action, data) {
       game.help = !game.help;
       sfx.click();
       break;
+    case 'ledger':
+      toggleLedgerPanel();
+      sfx.click();
+      break;
+    case 'almanac':
+      toggleAlmanacPanel();
+      sfx.click();
+      break;
+    case 'tutorial':
+      openTutorial(true);
+      sfx.click();
+      break;
+    case 'seasons':
+      toggleSeasonsPanel();
+      sfx.click();
+      break;
+    case 'tutorial-next':
+      tutorialNext();
+      sfx.click();
+      break;
+    case 'tutorial-back':
+      tutorialBack();
+      sfx.click();
+      break;
+    case 'tutorial-skip':
+      tutorialSkip();
+      sfx.click();
+      break;
     case 'back':
+      if (tutorialOpen()) { tutorialSkip(); break; }
       if (game.help) game.help = false;
       else if (game.paused) game.paused = false;
       else if (game.screen === 'play') game.screen = 'map';
@@ -148,6 +228,7 @@ attachInput(canvas, dispatch, onGuess);
 // captures are deterministic; normal play runs on wall time.
 const shotName = params.get('shot');
 const shotMode = shotName ? applyShot(shotName, seedParam) : false;
+if (!shotMode && !params.get('selftest')) maybeAutoOpenTutorial();
 
 if (params.get('selftest')) {
   const results = runSelfTest();
@@ -180,8 +261,20 @@ function frame(nowMs) {
     }
     const expired = updateClock(dt);
     if (expired && game.screen === 'over') sfx.lose();
+    // Record scene ends once, however they happened (clear, hearts, clock).
+    if (prevScreen === 'play' && game.screen !== 'play')
+      noteSceneEnded(game.screen === 'win' || game.screen === 'campaign');
+    prevScreen = game.screen;
     updateJuice(dt);
-    updateMusic(dt, game.screen === 'play' || game.screen === 'map');
+    // Adaptive score: heat rises with the combo and as the clock thins.
+    const heat = game.screen === 'play'
+      ? Math.min(1, 0.3 + game.combo * 0.09
+          + (game.timeLeft < 20 ? 0.35 : 0))
+      : 0.25;
+    updateSoundtrack(dt,
+      (game.screen === 'play' || game.screen === 'map')
+        && !game.paused && !game.help,
+      heat);
   }
   render(ctx);
   requestAnimationFrame(frame);

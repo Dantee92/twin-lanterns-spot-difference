@@ -64,6 +64,10 @@ export function attachInput(canvas, dispatch, onGuess) {
     else if (key === 'p') dispatch('pause');
     else if (key === 'r') dispatch('restart');
     else if (key === 'm') dispatch('mute');
+    else if (key === 'g') dispatch('ledger');
+    else if (key === 'y') dispatch('almanac');
+    else if (key === 't') dispatch('tutorial');
+    else if (key === 'c') dispatch('seasons');
     else if (key === '?') dispatch('help');
     else if (key === 'escape') dispatch('back');
     void PANEL_X; void PANEL_Y;
