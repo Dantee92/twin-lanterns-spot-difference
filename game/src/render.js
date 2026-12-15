@@ -5,7 +5,7 @@
 
 import { game } from './state.js';
 import { PANEL_X, PANEL_Y, clearButtons } from './layout.js';
-import { paintBackdrop, paintProp, paintPanelFrame, PANEL_W, PANEL_H } from './painters.js';
+import { paintBackdrop, paintProp, paintForeground, paintPanelFrame, PANEL_W, PANEL_H } from './painters.js';
 import { drawBackdrop, drawHud, drawBottomBar, text } from './hud.js';
 import { drawMap, drawWin, drawOver, drawCampaign, drawPause, drawHelp } from './screens.js';
 import { drawJuice, juice } from './juice.js';
@@ -26,6 +26,7 @@ function paintPanel(index, t) {
     if (prop.vanished) continue;
     paintProp(ctx, prop, t);
   }
+  paintForeground(ctx, game.scene, t);
   paintPanelFrame(ctx, juice.glow);
   ctx.restore();
   return panelCanvas[index];
@@ -123,13 +124,18 @@ export function render(ctx) {
   }
 
   const panels = [paintPanel(0, t), paintPanel(1, t)];
+  // Scene transition: panels rise + fade in over the first half second.
+  const transAge = t - game.transitionAt;
+  const trans = transAge >= 0 && transAge < 0.5 ? transAge / 0.5 : 1;
   for (let i = 0; i < 2; i++) {
     // drop shadow, then the picture
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,0.55)';
     ctx.shadowBlur = 22;
     ctx.shadowOffsetY = 8;
-    ctx.drawImage(panels[i], PANEL_X[i], PANEL_Y);
+    ctx.globalAlpha = 0.25 + 0.75 * trans;
+    ctx.drawImage(panels[i], PANEL_X[i], PANEL_Y + (1 - trans) * 26);
+    ctx.globalAlpha = 1;
     ctx.restore();
     text(ctx, i === 0 ? 'ORIGINAL' : 'TWIN', PANEL_X[i] + 62, PANEL_Y + 24, 17,
       'rgba(255,248,236,0.92)', 'center', 900);

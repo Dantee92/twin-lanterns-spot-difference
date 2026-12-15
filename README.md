@@ -6,30 +6,45 @@
 
 Built for make.fun — join via https://make.fun/r/4bbk343w
 
-Two pictures, nearly identical. One of them is lying. Hunt the differences
-across 12 hand-built places — a dawn harbor, a lantern market, a forest
-shrine, a bakery window, a koi garden, an observatory hill, a lighthouse
-coast, a desert caravan, a snow village, a coral reef, a night festival and
-a clocktower square. Every scene is drawn procedurally on canvas; there are
-no image assets and no network calls.
+Two pictures, nearly identical. One of them is lying.
+
+**V2 scale (counted from the scene data): 24 scenes · 197 forgeries ·
+11 forgery kinds · 536+ props · 4 modes · 12 badges · 72 stars.**
+
+Hunt across four worlds — Dawn Coast, Lantern Towns, Wild Places and the
+Grand Tour: dawn harbor, lantern market, forest shrine, bakery window, koi
+garden, observatory hill, lighthouse coast, desert caravan, snow village,
+coral reef, night festival, clocktower square, autumn orchard, rainy
+bookshop, firefly pond, pirate cove, cherry blossom lane, candy carnival,
+aurora camp, sunken temple, spice bazaar, pumpkin patch, ice rink gala and
+the grand lantern finale. Every scene is drawn procedurally on canvas;
+there are no image assets and no network calls.
 
 ## How to play
 
 - Click or tap a difference on **either** picture to mark it. Found
   differences are ringed on both panels, and the big counter shows how many
   remain.
-- Differences can change colour, vanish, appear, grow or shrink, move, flip
-  direction, or toggle a detail (a lit lantern, a striped fish, a cat's
-  stripes). They are hidden by design, never by being tiny.
+- **11 forgery kinds**: change colour, vanish, appear, grow/shrink, move,
+  flip, toggle a detail, **rotate/tilt, start glowing, change pattern
+  (stripes/dots), or gain an extra mini twin**. The bottom bar tallies
+  forgeries by kind live. Hidden by design, never by being tiny.
 - Wrong guess: lose one of three hearts and 5 seconds.
 - Quick successive finds build a combo multiplier with a flame meter.
 - The hint button rings one unfound difference for a moment (costs 50
   points, limited per level). Hovering raises a magnifier lens.
 - Beat the countdown; the timer bar pulses red under 15 seconds.
 - Earn up to 3 stars per scene (finish, few mistakes, no hints), unlock the
-  next scene, and chase a perfect 36 stars.
-- Three difficulties: **Gentle**, **Keen** and **Eagle Eye** change the
-  difference count, clock, hints and score multiplier.
+  next scene, and chase a perfect 72 stars.
+- **Four modes**: Campaign (24 scenes), **Daily Lantern** (one case seeded
+  by the date — same board for everyone that day), **Endless** (chain
+  scenes, score carries, chase rounds), and **90s Rush** (90-second clock,
+  every find +4s, every clear +12s and +1 heart).
+- Four difficulties: **Gentle**, **Keen**, **Eagle Eye** and **Master**
+  change the difference count, clock, hints and score multiplier.
+- **12 achievement badges** (combo flame, flawless, kind hunter, rush
+  chain…) plus lifetime stats — accuracy, best combo, kinds found, best
+  Rush chain / Endless round — on the map and win screen, saved locally.
 
 ## Controls
 
@@ -40,11 +55,12 @@ no image assets and no network calls.
 
 ## Features
 
-- 12 distinct procedural scenes with layered backdrops and ambient motion
-  (swaying lanterns, shimmering water, falling snow, a sweeping lighthouse
-  beam) that is always identical in both panels.
-- Campaign map with live scene miniatures, star ratings and unlocks;
-  progress saved locally.
+- 24 distinct procedural scenes with layered backdrops, foreground
+  silhouettes, drifting ambient motes and ambient motion (swaying
+  lanterns, shimmering water, falling snow, a sweeping lighthouse beam)
+  that is always identical in both panels; scene transitions rise/fade in.
+- Campaign map with all 24 live scene miniatures, mode buttons, badge
+  shelf and stats strip; progress, stats and badges saved locally.
 - Juice: particle bursts, floating score, combo flame, screen shake and a
   red ripple on a wrong guess, panel glow on a find.
 - Synthesized WebAudio sound: pentatonic pluck music, combo-climbing
@@ -59,10 +75,10 @@ Open `game/index.html` in a browser, or serve the folder statically.
 
 ## Source layout
 
-- `game/src/scenes.js` — the twelve places and their prop recipes
+- `game/src/scenes.js` — the 24 places, prop recipes and scale totals
 - `game/src/painters.js` — backdrop and prop painters
 - `game/src/differences.js` — how the twin picture is mutated
-- `game/src/state.js` — campaign, clock, hearts, combo, scoring
+- `game/src/state.js` — modes, campaign, clock, hearts, combo, badges, stats
 - `game/src/render.js` — twin panels, markers, hint ring, magnifier
 - `game/src/hud.js` / `game/src/screens.js` — HUD, map and overlays
 - `game/src/input.js`, `game/src/audio.js`, `game/src/juice.js` — input,

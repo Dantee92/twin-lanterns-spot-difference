@@ -4,8 +4,11 @@
 // nothing here draws a fake picture.
 
 import {
-  game, startLevel, guess, useHint, remaining, updateClock, saveProgress,
+  game, startLevel, startMode, guess, useHint, remaining, updateClock,
+  saveProgress, BADGES,
 } from './state.js';
+import { SCENES, TOTAL_DIFFS } from './scenes.js';
+import { KINDS } from './differences.js';
 import { hashSeed } from './rng.js';
 
 function markFound(count, combo) {
@@ -34,29 +37,38 @@ export function applyShot(name, seed) {
   game.now = 12.4; // a lively ambient phase, identical every capture
   if (name === 'map') {
     game.screen = 'map';
-    game.unlocked = 9;
-    game.stars = [3, 3, 2, 3, 2, 1, 2, 0, 0, 0, 0, 0];
-    game.totalScore = 18450;
+    game.unlocked = 19;
+    game.stars = [3,3,2,3,2,1,2,3,2,1,2,0,3,2,2,1,3,2,0,0,0,0,0,0];
+    game.totalScore = 68450;
     game.difficulty = 1;
+    game.badges = ['first','combo5','nohint','perfect','daily','rush3','sharp','kinds'];
+    game.stats = { finds: 164, guesses: 178, wins: 21, bestCombo: 7,
+      kindsFound: [...KINDS], rushBest: 4, endlessBest: 6, dailyDone: '' };
     return true;
   }
   if (name === 'cover') {
-    game.difficulty = 2; // 8 differences: 3 found, 5 left
-    startLevel(1, hashSeed('shot:cover:' + seed)); // Lantern Market
-    markFound(3, 3);
+    game.difficulty = 2; // Eagle Eye on a dense V2 scene
+    game.mode = 'campaign';
+    startLevel(20, hashSeed('shot:cover:' + seed)); // Spice Bazaar
+    game.transitionAt = game.now - 1;
+    markFound(5, 4);
     game.hearts = 3;
     game.timeLeft = 96;
+    game.stats.finds = 132; game.stats.guesses = 141;
     game.message = '';
     game.messageUntil = 0;
     return true;
   }
   if (name === 'hard') {
-    game.difficulty = 2;
-    startLevel(10, hashSeed('shot:hard:' + seed)); // Night Festival
-    markFound(4, 4);
+    game.difficulty = 3; // Master
+    game.mode = 'campaign';
+    startLevel(23, hashSeed('shot:hard:' + seed)); // Grand Lantern Finale
+    game.transitionAt = game.now - 1;
+    markFound(5, 5);
     game.hearts = 2;
     game.mistakes = 1;
     game.timeLeft = 41;
+    game.stats.finds = 158; game.stats.guesses = 171;
     useHint();
     game.hintUntil = game.now + 30; // hold the ring for the capture
     game.message = '';
@@ -65,7 +77,12 @@ export function applyShot(name, seed) {
   }
   if (name === 'win') {
     game.difficulty = 1;
+    game.mode = 'campaign';
+    game.badges = ['first','combo5','nohint','daily','rush3','sharp'];
+    game.stats = { finds: 96, guesses: 104, wins: 14, bestCombo: 6,
+      kindsFound: KINDS.slice(0, 9), rushBest: 3, endlessBest: 4, dailyDone: '' };
     startLevel(4, hashSeed('shot:win:' + seed)); // Koi Garden
+    game.transitionAt = game.now - 1;
     game.hearts = 3;
     game.hintsUsed = 0;
     game.bestCombo = 5;
@@ -76,6 +93,11 @@ export function applyShot(name, seed) {
     const last = game.diffs[game.diffs.length - 1];
     last.found = false;
     guess(last.x, last.y);
+    if (!game.newBadges.length) {
+      const b = BADGES.find(x => x.id === 'perfect');
+      if (!game.badges.includes('perfect')) game.badges.push('perfect');
+      game.newBadges = [b];
+    }
     return true;
   }
   return false;
@@ -145,6 +167,36 @@ export function runSelfTest() {
   }
   guess(wp.x, wp.y);
   check('losing last heart is game over', game.screen === 'over');
+
+  check('24 scenes', SCENES.length === 24);
+  check('total forgeries counted', TOTAL_DIFFS > 180);
+  check('11 forgery kinds', KINDS.length === 11);
+
+  // Daily mode is seeded by date and playable.
+  startMode('daily');
+  check('daily starts', game.screen === 'play' && game.mode === 'daily' && !!game.dailyKey);
+  const dailyLevel = game.level;
+  startMode('daily');
+  check('daily deterministic', game.level === dailyLevel);
+
+  // Rush: 90s clock, a find buys +4s, clearing chains to a new scene.
+  startMode('rush');
+  check('rush 90s clock', game.timeLeft === 90);
+  const rushDiff = game.diffs[0];
+  const rushBefore = game.timeLeft;
+  guess(rushDiff.x, rushDiff.y);
+  check('rush find adds time', game.timeLeft >= rushBefore + 4);
+  for (const d of [...game.diffs]) if (!d.found) guess(d.x, d.y);
+  check('rush chains scenes', game.screen === 'play' && game.chain === 1 && game.round === 2);
+
+  // Endless: clearing advances the round and carries the score.
+  startMode('endless');
+  const endlessScore0 = game.score;
+  for (const d of [...game.diffs]) if (!d.found) guess(d.x, d.y);
+  check('endless advances round', game.screen === 'play' && game.round === 2);
+  check('endless carries score', game.score > endlessScore0);
+  check('badges unlock', game.badges.length >= 1);
+  game.mode = 'campaign';
 
   saveProgress();
   return results;

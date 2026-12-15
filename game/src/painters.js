@@ -724,8 +724,82 @@ export function paintProp(ctx, prop, t) {
   if (!painter) return;
   ctx.save();
   ctx.translate(prop.x, prop.y);
+  if (prop.glow) { // V2 'glow' forgery: unmistakable warm halo
+    const pulse = 1 + Math.sin(t * 4 + prop.x) * 0.08;
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, prop.s * 2.1 * pulse);
+    g.addColorStop(0, 'rgba(255,225,140,0.85)');
+    g.addColorStop(0.55, 'rgba(255,190,80,0.38)');
+    g.addColorStop(1, 'rgba(255,190,80,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, prop.s * 2.1 * pulse, 0, TAU); ctx.fill();
+  }
+  if (prop.rot) ctx.rotate(prop.rot); // V2 'rotate' forgery
   if (prop.flip) ctx.scale(-1, 1);
   painter(ctx, prop, t);
+  if (prop.pattern) { // V2 'pattern' forgery: stripes or polka dots
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, prop.s * 0.92, 0, TAU); ctx.clip();
+    ctx.globalAlpha = 0.55;
+    if (prop.pattern === 1) {
+      ctx.fillStyle = prop.alt;
+      for (let i = -3; i <= 3; i++)
+        ctx.fillRect(-prop.s, i * prop.s * 0.42 - prop.s * 0.1, prop.s * 2, prop.s * 0.2);
+    } else {
+      ctx.fillStyle = '#fff8ec';
+      for (let ix = -2; ix <= 2; ix++) for (let iy = -2; iy <= 2; iy++) {
+        ctx.beginPath();
+        ctx.arc(ix * prop.s * 0.44 + (iy % 2 ? prop.s * 0.2 : 0),
+          iy * prop.s * 0.44, prop.s * 0.13, 0, TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  if (prop.extra) { // V2 'count' forgery: a mini twin beside the prop
+    ctx.save();
+    ctx.translate(prop.x + prop.s * 1.15, prop.y + prop.s * 0.35);
+    ctx.scale(0.58, 0.58);
+    if (prop.flip) ctx.scale(-1, 1);
+    painter(ctx, prop, t);
+    ctx.restore();
+  }
+}
+
+// Foreground dressing + drifting ambient motes, identical in both panels
+// (pure function of scene + time), so they add depth but never a clue.
+export function paintForeground(ctx, scene, t) {
+  ctx.save();
+  // corner foliage silhouettes
+  ctx.fillStyle = 'rgba(18,12,36,0.20)';
+  for (const [cx, cy, flip] of [[0, 0, 1], [PANEL_W, 0, -1], [0, PANEL_H, 1], [PANEL_W, PANEL_H, -1]]) {
+    for (let i = 0; i < 5; i++) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(flip * (0.4 + i * 0.34) + (cy ? Math.PI : 0));
+      ctx.beginPath();
+      ctx.ellipse(flip * 34, 0, 52 - i * 6, 13, 0.5, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  // drifting motes / fireflies / snow sparkle
+  for (let i = 0; i < 34; i++) {
+    const seed = i * 137.5;
+    const x = ((seed + t * (9 + (i % 5) * 3)) % (PANEL_W + 40)) - 20;
+    const y = 30 + ((seed * 1.7) % (PANEL_H - 60)) + Math.sin(t * 1.3 + i) * 12;
+    const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2 + i * 1.7));
+    ctx.globalAlpha = (scene.night ? 0.75 : 0.4) * tw;
+    ctx.fillStyle = scene.night ? '#ffe9a8' : '#ffffff';
+    ctx.beginPath(); ctx.arc(x, y, 1.6 + (i % 3), 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // soft vignette
+  const v = ctx.createRadialGradient(300, 270, 240, 300, 270, 460);
+  v.addColorStop(0, 'rgba(10,6,26,0)');
+  v.addColorStop(1, 'rgba(10,6,26,0.30)');
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, PANEL_W, PANEL_H);
   ctx.restore();
 }
 

@@ -1,7 +1,9 @@
-// Twin Lanterns — entry packager.
-// Stages a clean copy of the static game and its four screenshots into the
+// Twin Lanterns V2 — entry packager.
+// Stages a clean copy of the static game (24 scenes, 197 forgeries,
+// 11 forgery kinds, 4 modes, 12 badges) and its four screenshots into the
 // output directory, then writes dossier.json with the kit's vendored
-// builder so the grader sees exactly what was packaged here.
+// builder so the grader sees exactly what was packaged here. The game is
+// fully static: zero network calls, zero image/audio assets.
 
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -32,4 +34,4 @@ const dossier = buildDossier(outDir, {
 writeFileSync(join(outDir, 'dossier.json'), dossier);
 
 const shotCount = readdirSync(join(outDir, 'screenshots')).length;
-console.log(`Twin Lanterns packaged into ${outDir} (${shotCount} screenshots, dossier ${dossier.length} bytes)`);
+console.log(`Twin Lanterns V2 packaged into ${outDir} (${shotCount} screenshots, dossier ${dossier.length} bytes)`);

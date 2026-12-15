@@ -1,4 +1,5 @@
-// scenes.js — the twelve places of the Twin Lanterns campaign. Each scene
+// scenes.js — the twenty-four places of the Twin Lanterns campaign (V2:
+// twelve original scenes plus twelve new ones across four worlds). Each scene
 // is a palette, a backdrop kind and a recipe of props; props are scattered
 // deterministically from the scene seed with breathing room between them,
 // so a difference is always fair to spot and never buried in clutter.
@@ -183,12 +184,155 @@ export const SCENES = [
       ['book', 1, 456, 496, 17, 21], ['umbrella', 1, 396, 456, 23, 28],
       ['lantern', 2, 300, 390, 17, 22]],
   },
+  // ---- V2 expansion: twelve new scenes (worlds 3 and 4) ----
+  {
+    name: 'Autumn Orchard', sub: 'Cider, leaves, lies', kind: 'shrine',
+    sky: ['#f7c8a0', '#f9e3bc', '#fdf3d8'], far: '#d98a5a', mid: '#a85f3a',
+    ground: '#b8722f', accent: '#c0392b', sun: [500, 84], diffs: 7, time: 150,
+    props: [['tree', 4, 320, 430, 27, 37], ['pumpkin', 3, 440, 500, 20, 27],
+      ['bird', 3, 70, 190, 16, 22], ['crate', 2, 448, 496, 19, 25],
+      ['barrel', 2, 444, 494, 19, 25], ['cat', 1, 460, 500, 20, 24],
+      ['lantern', 2, 330, 420, 17, 22], ['flower', 3, 460, 508, 15, 20],
+      ['butterfly', 2, 220, 330, 16, 21], ['sign', 1, 420, 480, 20, 25]],
+  },
+  {
+    name: 'Rainy Bookshop', sub: 'Tea and tall tales', kind: 'bakery',
+    sky: ['#8fa8c8', '#b8c9de', '#dde7f2'], far: '#6d84a8', mid: '#4a5f80',
+    ground: '#5d4a3a', accent: '#4361ee', sun: [90, 80], diffs: 8, time: 155,
+    avoid: [[440, 28, 584, 222]],
+    props: [['book', 5, 350, 404, 18, 24], ['teapot', 2, 358, 402, 21, 27],
+      ['candle', 3, 356, 402, 16, 21], ['umbrella', 2, 400, 470, 23, 29],
+      ['cat', 2, 452, 496, 20, 25], ['lantern', 2, 130, 230, 17, 22],
+      ['cupcake', 2, 360, 404, 19, 25], ['sign', 1, 452, 492, 20, 25],
+      ['gift', 2, 450, 496, 19, 24]],
+  },
+  {
+    name: 'Firefly Pond', sub: 'Glow, then gone', kind: 'koi',
+    sky: ['#16294a', '#1f4066', '#2e5f7a'], far: '#1c3a52', mid: '#24475e',
+    ground: '#173f4f', accent: '#ffd166', sun: [104, 84], night: true, diffs: 8, time: 155,
+    props: [['star', 4, 44, 180, 12, 18], ['fish', 5, 360, 492, 20, 28],
+      ['lantern', 3, 320, 430, 18, 24], ['duck', 2, 360, 440, 20, 26],
+      ['flower', 3, 452, 506, 15, 20], ['butterfly', 3, 200, 330, 16, 21],
+      ['turtle', 1, 440, 494, 22, 27], ['mushroom', 2, 456, 504, 16, 21],
+      ['tree', 2, 290, 380, 26, 34]],
+  },
+  {
+    name: 'Pirate Cove', sub: 'Buried differences', kind: 'harbor',
+    sky: ['#5c4a7d', '#c86b8a', '#f7c8a0'], far: '#55477d', mid: '#3d4470',
+    ground: '#27567d', accent: '#ffd166', sun: [478, 92], dusk: true, diffs: 8, time: 155,
+    props: [['cloud', 2, 46, 120, 23, 31], ['bird', 3, 70, 200, 16, 22],
+      ['boat', 3, 300, 400, 26, 36], ['barrel', 3, 420, 470, 19, 25],
+      ['crate', 3, 424, 472, 19, 25], ['anchor', 2, 430, 480, 21, 26],
+      ['flag', 2, 320, 410, 19, 24], ['lantern', 2, 380, 440, 17, 22],
+      ['cat', 1, 448, 490, 20, 24], ['buoy', 2, 380, 436, 17, 22]],
+  },
+  {
+    name: 'Cherry Blossom Lane', sub: 'Petals everywhere', kind: 'shrine',
+    sky: ['#f9d5e5', '#fdeef4', '#fff7ec'], far: '#e5989b', mid: '#b56576',
+    ground: '#8a9a5b', accent: '#ef476f', sun: [96, 84], diffs: 9, time: 160,
+    avoid: [[176, 176, 248, 240]],
+    props: [['tree', 4, 320, 436, 28, 38], ['flower', 5, 448, 508, 15, 20],
+      ['lantern', 3, 340, 450, 18, 24], ['butterfly', 3, 220, 350, 16, 21],
+      ['bird', 2, 70, 180, 16, 21], ['bench', 2, 440, 492, 24, 30],
+      ['cat', 1, 460, 500, 20, 24], ['umbrella', 1, 390, 460, 23, 28],
+      ['kite', 1, 110, 210, 21, 27]],
+  },
+  {
+    name: 'Candy Carnival', sub: 'Sugar rush hunt', kind: 'festival',
+    sky: ['#7b2d8b', '#c86b8a', '#f7a8b8'], far: '#5d2a6e', mid: '#7a3a7d',
+    ground: '#6d3b6e', accent: '#ffb703', sun: [92, 84], night: true, diffs: 9, time: 160,
+    avoid: [[368, 134, 600, 368]],
+    props: [['star', 3, 44, 140, 12, 17], ['cupcake', 4, 430, 496, 20, 27],
+      ['balloon', 4, 180, 330, 20, 27], ['lantern', 3, 220, 350, 18, 24],
+      ['gift', 3, 450, 498, 18, 24], ['kite', 2, 120, 230, 21, 27],
+      ['cat', 1, 464, 502, 19, 23], ['sign', 2, 380, 448, 19, 25],
+      ['flag', 2, 330, 420, 18, 23]],
+  },
+  {
+    name: 'Aurora Camp', sub: 'Green sky, cold toes', kind: 'snow',
+    sky: ['#0f2e3d', '#175263', '#2e8b8b'], far: '#1c4a5e', mid: '#123240',
+    ground: '#dceef5', accent: '#06d6a0', sun: [508, 82], night: true, diffs: 9, time: 160,
+    props: [['star', 5, 44, 200, 12, 18], ['tent', 3, 400, 472, 26, 34],
+      ['pine', 4, 360, 460, 25, 34], ['lantern', 3, 410, 480, 17, 23],
+      ['snowman', 1, 430, 492, 24, 30], ['cat', 1, 466, 502, 19, 23],
+      ['candle', 2, 452, 496, 16, 20], ['gift', 1, 460, 500, 18, 22],
+      ['telescope', 1, 420, 480, 24, 30]],
+  },
+  {
+    name: 'Sunken Temple', sub: 'Ruins under water', kind: 'reef',
+    sky: ['#2e7fa8', '#1d5f7d', '#123f57'], far: '#1f5670', mid: '#2a6b8f',
+    ground: '#cbb98a', accent: '#ffd166', sun: [300, 40], diffs: 10, time: 165,
+    props: [['fish', 6, 90, 380, 19, 27], ['coral', 4, 420, 492, 23, 32],
+      ['anchor', 2, 420, 482, 20, 26], ['jar', 3, 440, 496, 17, 22],
+      ['shell', 3, 458, 506, 17, 23], ['crab', 2, 452, 500, 20, 26],
+      ['turtle', 2, 170, 300, 24, 30], ['star', 2, 452, 500, 15, 20],
+      ['lantern', 2, 380, 460, 17, 22]],
+  },
+  {
+    name: 'Spice Bazaar', sub: 'Saffron and secrets', kind: 'market',
+    sky: ['#7d2e3a', '#b84a4a', '#e88c5a'], far: '#6e3548', mid: '#8a4250',
+    ground: '#7d4a3a', accent: '#ffb703', sun: [86, 76], dusk: true, diffs: 10, time: 165,
+    props: [['lantern', 5, 150, 300, 19, 27], ['jar', 5, 396, 470, 18, 25],
+      ['crate', 3, 436, 492, 20, 27], ['barrel', 2, 440, 494, 20, 26],
+      ['sign', 2, 300, 372, 20, 26], ['cart', 1, 436, 490, 25, 31],
+      ['cat', 1, 462, 500, 20, 25], ['umbrella', 2, 330, 400, 24, 30],
+      ['gift', 2, 448, 496, 19, 24], ['teapot', 2, 420, 470, 20, 26]],
+  },
+  {
+    name: 'Pumpkin Patch', sub: 'One grin is wrong', kind: 'desert',
+    sky: ['#3b2d63', '#7b4b94', '#e88ca0'], far: '#4a3a75', mid: '#5d478a',
+    ground: '#6d5a3a', accent: '#f4842c', sun: [492, 96], dusk: true, diffs: 10, time: 165,
+    props: [['star', 3, 44, 150, 12, 17], ['pumpkin', 6, 400, 500, 21, 29],
+      ['bird', 3, 80, 200, 16, 22], ['lantern', 3, 340, 450, 17, 23],
+      ['cat', 2, 452, 502, 19, 24], ['mushroom', 2, 460, 506, 16, 21],
+      ['sign', 1, 400, 470, 20, 25], ['crate', 2, 448, 496, 19, 24],
+      ['candle', 2, 440, 492, 16, 20]],
+  },
+  {
+    name: 'Ice Rink Gala', sub: 'Glitter and glide', kind: 'snow',
+    sky: ['#4a6b9e', '#8fb6d9', '#e8f2fb'], far: '#5d84b0', mid: '#3d5a80',
+    ground: '#eef6fc', accent: '#f72585', sun: [508, 82], diffs: 11, time: 170,
+    props: [['snowflake', 5, 60, 260, 13, 19], ['house', 2, 348, 424, 27, 35],
+      ['snowman', 3, 420, 492, 24, 31], ['lamp', 3, 392, 462, 20, 26],
+      ['ornament', 4, 300, 400, 17, 23], ['gift', 3, 458, 502, 18, 23],
+      ['cat', 1, 466, 502, 19, 23], ['pine', 3, 368, 452, 25, 34],
+      ['lantern', 2, 380, 450, 17, 22]],
+  },
+  {
+    name: 'Grand Lantern Finale', sub: 'Every light, twice', kind: 'festival',
+    sky: ['#141b3d', '#3b2d63', '#8a4a7d'], far: '#23265e', mid: '#3d3575',
+    ground: '#3a2c58', accent: '#ffd166', sun: [92, 84], night: true, diffs: 11, time: 180,
+    avoid: [[368, 134, 600, 368]],
+    props: [['star', 4, 44, 150, 12, 18], ['lantern', 6, 200, 360, 18, 26],
+      ['balloon', 3, 180, 320, 20, 27], ['kite', 2, 120, 240, 21, 27],
+      ['gift', 3, 450, 498, 18, 24], ['cupcake', 2, 448, 492, 18, 23],
+      ['cat', 1, 464, 502, 19, 23], ['sign', 2, 380, 448, 19, 25],
+      ['flag', 3, 330, 430, 18, 23], ['ornament', 3, 300, 400, 17, 22]],
+  },
 ];
+
+export const WORLDS = ['Dawn Coast', 'Lantern Towns', 'Wild Places', 'Grand Tour'];
+// Honest scale numbers, counted from the scene data itself.
+export const TOTAL_DIFFS = SCENES.reduce((a, s) => a + s.diffs, 0);
+export const TOTAL_PROPS = SCENES.reduce(
+  (a, s) => a + s.props.reduce((b, p) => b + p[1], 0), 0);
 
 SCENES.forEach((scene, i) => {
   scene.index = i;
+  scene.world = WORLDS[(i / 6) | 0];
   scene.seed = hashSeed('twin-lanterns:' + scene.name);
 });
+
+// Small ambient filler per backdrop kind: denser pictures, identical in
+// both panels, too small to ever carry a difference (fairness first).
+const FILLER = {
+  harbor: ['shell', 'star'], market: ['ornament', 'flower'],
+  shrine: ['flower', 'butterfly'], bakery: ['flower', 'ornament'],
+  koi: ['flower', 'shell'], observatory: ['star', 'snowflake'],
+  lighthouse: ['shell', 'star'], desert: ['flower', 'star'],
+  snow: ['snowflake', 'ornament'], reef: ['shell', 'star'],
+  festival: ['ornament', 'star'], clocktower: ['flower', 'star'],
+};
 
 // Scatter a scene's props. `variantSeed` reshuffles colours/variants per
 // playthrough while positions stay hand-tuned by the scene seed.
@@ -226,6 +370,23 @@ export function buildProps(scene, variantSeed) {
         flip: vrng() < 0.5,
       });
     }
+  }
+  // Ambient filler layer (foreground/background dressing).
+  const fillerTypes = FILLER[scene.kind] || ['flower', 'star'];
+  for (let n = 0; n < 14; n++) {
+    const type = fillerTypes[n % fillerTypes.length];
+    const colors = TYPE_COLORS[type] || ['#ffd166'];
+    const topBand = n % 3 === 0;
+    props.push({
+      id: props.length, type, filler: true,
+      x: Math.round(30 + rng() * 540),
+      y: Math.round(topBand ? 36 + rng() * 110 : 452 + rng() * 62),
+      s: Math.round(10 + rng() * 4),
+      color: colors[(vrng() * colors.length) | 0],
+      alt: scene.accent,
+      variant: vrng() < 0.5 ? 1 : 0,
+      flip: vrng() < 0.5,
+    });
   }
   // Painter's order: higher (further) props first.
   props.sort((a, b) => a.y - b.y);

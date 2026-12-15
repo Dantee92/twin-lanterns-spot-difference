@@ -2,7 +2,8 @@
 // loop, action dispatch (buttons and keys), guess feedback with juice and
 // sound, and the ?shot= / ?selftest= / ?seed= entry points.
 
-import { game, startLevel, guess, useHint, remaining, loadProgress, saveProgress, updateClock } from './state.js';
+import { game, startLevel, startMode, guess, useHint, remaining, loadProgress, saveProgress, updateClock } from './state.js';
+import { SCENES } from './scenes.js';
 import { render } from './render.js';
 import { attachInput } from './input.js';
 import { ensureAudio, setMuted, isMuted, sfx, updateMusic } from './audio.js';
@@ -62,7 +63,7 @@ function onGuess(panel, x, y) {
     floater(PANEL_X[panel ? 0 : 1] + d.x, PANEL_Y + d.y - 56,
       KIND_LABEL[d.kind] || 'Found it!', '#b8f1cc', 23);
     announce(`Found one. ${remaining()} left.`);
-    if (game.screen === 'win' || game.screen === 'campaign') celebrateWin();
+    if (game.screen === 'win' || game.screen === 'campaign' || game.chain > 0 && remaining() === game.diffs.length) celebrateWin();
   } else if (result.result === 'wrong') {
     sfx.wrong();
     wrongRipple(stageX, stageY);
@@ -77,7 +78,18 @@ function dispatch(action, data) {
   switch (action) {
     case 'level':
       sfx.click();
+      game.mode = 'campaign';
+      game.round = 1;
+      game.chain = 0;
+      game.newBadges = [];
       startLevel(data);
+      break;
+    case 'mode':
+      sfx.click();
+      if (data === 'campaign') {
+        game.mode = 'campaign';
+        game.screen = 'map';
+      } else startMode(data);
       break;
     case 'difficulty':
       game.difficulty = data;
@@ -96,10 +108,15 @@ function dispatch(action, data) {
       if (game.screen === 'play') { game.paused = !game.paused; sfx.click(); }
       break;
     case 'restart':
-      if (game.screen !== 'map') { startLevel(game.level); sfx.click(); }
+      if (game.screen !== 'map') {
+        sfx.click();
+        if (game.mode === 'campaign') startLevel(game.level);
+        else startMode(game.mode);
+      }
       break;
     case 'next':
-      startLevel(Math.min(11, game.level + 1));
+      game.mode = 'campaign';
+      startLevel(Math.min(SCENES.length - 1, game.level + 1));
       sfx.click();
       break;
     case 'map':

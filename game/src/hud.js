@@ -3,7 +3,9 @@
 // hint / restart / map buttons below. Big type on purpose — the state of
 // the game must read at a glance, even shrunk.
 
-import { game, remaining, foundCount, DIFFICULTIES } from './state.js';
+import { game, remaining, foundCount, DIFFICULTIES, modeName, accuracy } from './state.js';
+import { SCENES, TOTAL_DIFFS } from './scenes.js';
+import { KIND_SHORT } from './differences.js';
 import { W, H, HUD_H, BOTTOM_Y, addButton } from './layout.js';
 import { isMuted } from './audio.js';
 import { TAU, clamp } from './rng.js';
@@ -125,9 +127,15 @@ export function drawHud(ctx) {
   roundPanel(ctx, 16, 10, W - 32, HUD_H - 16, 18, 'rgba(46,32,84,0.92)', 'rgba(255,209,102,0.35)');
 
   // Scene name + difficulty, left.
-  text(ctx, game.scene.name, 38, 38, 28, '#fff8ec', 'left');
-  text(ctx, `Level ${game.level + 1} of 12 · ${DIFFICULTIES[game.difficulty].name}`,
-    40, 70, 17, '#c9b8f0', 'left', 700);
+  text(ctx, game.scene.name, 38, 36, game.scene.name.length > 18 ? 22.5 : 27, '#fff8ec', 'left');
+  const where = game.mode === 'campaign'
+    ? `Scene ${game.level + 1} of ${SCENES.length}`
+    : game.mode === 'daily' ? `Daily ${game.dailyKey}`
+    : `${modeName()} · round ${game.round}`;
+  text(ctx, `${where} · ${DIFFICULTIES[game.difficulty].name}`,
+    40, 64, 16.5, '#c9b8f0', 'left', 700);
+  text(ctx, `${SCENES.length} scenes · ${TOTAL_DIFFS} forgeries · 11 kinds`,
+    40, 84, 13.5, 'rgba(255,209,102,0.85)', 'left', 800);
 
   // Timer bar + seconds.
   const frac = clamp(game.timeLeft / game.timeTotal, 0, 1);
@@ -163,7 +171,7 @@ export function drawHud(ctx) {
 
   // Hearts.
   for (let i = 0; i < 3; i++) heart(ctx, 1006 + i * 40, 44, 1.45, i < game.hearts);
-  text(ctx, game.mistakes ? `${game.mistakes} wrong` : 'no mistakes', 1046, 74, 15,
+  text(ctx, `${accuracy()}% acc · ${game.mistakes} wrong`, 1046, 74, 15,
     game.mistakes ? '#ff8fab' : '#b8f1cc', 'center', 700);
 
   // Small round controls.
@@ -176,7 +184,7 @@ export function drawBottomBar(ctx) {
 
   // Progress pips: one lantern per difference.
   const n = game.diffs.length;
-  const pipGap = 34;
+  const pipGap = n > 9 ? 27 : 34;
   const startX = 52;
   text(ctx, 'FOUND', startX, BOTTOM_Y + 30, 15, '#c9b8f0', 'left', 800);
   for (let i = 0; i < n; i++) {
@@ -201,12 +209,28 @@ export function drawBottomBar(ctx) {
     ctx.restore();
   }
 
-  // Centre message.
+  // Centre: transient message, else the forgery-by-kind tally for this
+  // scene (found kinds light up) — the eleven kinds, visible in play.
   if (game.now < game.messageUntil && game.message) {
-    text(ctx, game.message, W / 2 + 60, BOTTOM_Y + 30, 22, '#ffe3a3');
+    text(ctx, game.message, W / 2 + 60, BOTTOM_Y + 30, 21, '#ffe3a3');
   } else {
-    text(ctx, 'Click a difference on either picture', W / 2 + 60, BOTTOM_Y + 30, 19,
-      'rgba(201,184,240,0.8)', 'center', 700);
+    const tally = {};
+    for (const d of game.diffs) {
+      tally[d.kind] = tally[d.kind] || { total: 0, found: 0 };
+      tally[d.kind].total += 1;
+      if (d.found) tally[d.kind].found += 1;
+    }
+    const parts = Object.entries(tally).map(([kind, v]) =>
+      `${KIND_SHORT[kind]} ${v.found}/${v.total}`);
+    text(ctx, 'FORGERIES BY KIND', W / 2 + 60, BOTTOM_Y + 14, 12,
+      'rgba(255,209,102,0.9)', 'center', 800);
+    // wrap into two centred lines
+    const mid = Math.ceil(parts.length / 2);
+    text(ctx, parts.slice(0, mid).join('  ·  '), W / 2 + 60, BOTTOM_Y + 29, 15,
+      '#fff8ec', 'center', 700);
+    if (parts.length > mid)
+      text(ctx, parts.slice(mid).join('  ·  '), W / 2 + 60, BOTTOM_Y + 45, 15,
+        'rgba(201,184,240,0.95)', 'center', 700);
   }
 
   // Buttons right.
